@@ -10,8 +10,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <!-- Tone.js for subtle optional ambient chime -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
     <script>
         tailwind.config = {
@@ -51,6 +49,10 @@
         body {
             overflow-x: hidden;
             background-image: radial-gradient(circle at 50% 0%, rgba(197, 160, 89, 0.08) 0%, transparent 60%);
+        }
+
+        body.gate-locked {
+            overflow: hidden;
         }
 
         /* Subtle Gold Shimmer Text */
@@ -165,7 +167,10 @@
         }
     </style>
 </head>
-<body class="font-sans antialiased selection:bg-maroon selection:text-ivory">
+<body class="font-sans antialiased selection:bg-maroon selection:text-ivory gate-locked">
+
+    <!-- Audio Element pointing directly to Song.mp3 in repository root -->
+    <audio id="bgMusic" src="Song.mp3" loop preload="auto"></audio>
 
     <!-- Floating Ambient Petals Container -->
     <div id="petals-container" aria-hidden="true"></div>
@@ -192,7 +197,7 @@
             <h1 class="font-script text-5xl sm:text-6xl text-ivory mb-2 leading-tight">Ronak &amp; Shivani</h1>
             <p class="font-serif italic text-gold-light/90 text-sm sm:text-base mb-8">28th January 2027</p>
 
-            <button id="open-invite-btn" class="group relative inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-light text-maroon-dark font-medium tracking-wider text-sm uppercase shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-gold/30 focus:outline-none">
+            <button id="open-invite-btn" type="button" onclick="openInvitation()" class="group relative inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-light text-maroon-dark font-medium tracking-wider text-sm uppercase shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-gold/30 focus:outline-none">
                 <span>Open Invitation</span>
                 <svg class="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -202,7 +207,7 @@
     </div>
 
     <!-- Floating Music Toggle Button -->
-    <button id="music-toggle" aria-label="Toggle ambient music chime" title="Toggle Ambient Chime" class="fixed bottom-5 right-5 z-30 w-12 h-12 rounded-full bg-maroon text-gold border border-gold/60 shadow-lg flex items-center justify-center transition-transform hover:scale-105 focus:outline-none">
+    <button id="music-toggle" type="button" aria-label="Toggle wedding music" title="Toggle Wedding Music" class="fixed bottom-5 right-5 z-30 w-12 h-12 rounded-full bg-maroon text-gold border border-gold/60 shadow-lg flex items-center justify-center transition-transform hover:scale-105 focus:outline-none">
         <!-- Muted Icon -->
         <svg id="icon-muted" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
@@ -234,22 +239,16 @@
             <!-- Minimalist Gold Ganesha Emblem -->
             <div class="flex flex-col items-center mb-6">
                 <svg class="w-12 h-12 sm:w-14 sm:h-14 text-gold mb-2" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <!-- Crown -->
                     <path d="M38 24 C42 12, 58 12, 62 24" />
                     <circle cx="50" cy="11" r="2.2" fill="currentColor"/>
-                    <!-- Ears -->
                     <path d="M34 32 C18 30, 14 48, 28 54" />
                     <path d="M66 32 C82 30, 86 48, 72 54" />
-                    <!-- Forehead & Tilak -->
                     <path d="M34 28 C44 22, 56 22, 66 28" />
                     <path d="M50 30 L50 38" stroke-width="2.8"/>
-                    <!-- Eyes -->
                     <circle cx="42" cy="40" r="1.5" fill="currentColor"/>
                     <circle cx="58" cy="40" r="1.5" fill="currentColor"/>
-                    <!-- Trunk curving gracefully -->
                     <path d="M46 44 C46 58, 52 72, 40 76 C33 78, 30 70, 36 66" />
                     <path d="M54 44 C54 54, 62 66, 54 78" stroke-opacity="0.7"/>
-                    <!-- Swastika/Blessing dots -->
                     <circle cx="38" cy="86" r="1.5" fill="currentColor"/>
                     <circle cx="50" cy="88" r="1.5" fill="currentColor"/>
                     <circle cx="62" cy="86" r="1.5" fill="currentColor"/>
@@ -261,7 +260,7 @@
                 Together with their families
             </p>
 
-            <!-- Couple Names (First names only, no parents' names, matching reference) -->
+            <!-- Couple Names -->
             <div class="space-y-1 sm:space-y-2 mb-10">
                 <h1 class="font-serif text-6xl sm:text-8xl text-maroon font-normal tracking-wide leading-tight">Ronak</h1>
                 <div class="py-1">
@@ -306,65 +305,46 @@
 
         <!-- ================= SECTION 2: GHIBLI ILLUSTRATED SCENE & OUR STORY ================= -->
         <section class="reveal space-y-10">
-            <!-- Whimsical Studio Ghibli-inspired Illustrated Wedding Scene (Inline SVG) -->
             <div class="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-gold/50 bg-[#2C1E2B]">
                 <svg viewBox="0 0 800 420" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrated romantic sunset scene of a Gujarati bride and groom under a mandap with marigold garlands and fairy lights">
                     <defs>
-                        <!-- Soft Ghibli Sunset Sky Gradient -->
                         <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="#3E2A47"/>
                             <stop offset="35%" stop-color="#8D4B55"/>
                             <stop offset="65%" stop-color="#E08E6D"/>
                             <stop offset="100%" stop-color="#F7D59C"/>
                         </linearGradient>
-                        <!-- Warm Glow Behind Couple -->
                         <radialGradient id="sunGlow" cx="50%" cy="68%" r="35%">
                             <stop offset="0%" stop-color="#FFF4D2" stop-opacity="0.9"/>
                             <stop offset="50%" stop-color="#F4B266" stop-opacity="0.35"/>
                             <stop offset="100%" stop-color="#F4B266" stop-opacity="0"/>
                         </radialGradient>
-                        <!-- Lantern Glow -->
                         <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
                             <stop offset="0%" stop-color="#FFEBA1" stop-opacity="0.95"/>
                             <stop offset="100%" stop-color="#E89B3C" stop-opacity="0"/>
                         </radialGradient>
                     </defs>
 
-                    <!-- Sky Backdrop -->
                     <rect width="800" height="420" fill="url(#skyGrad)"/>
                     <ellipse cx="400" cy="280" rx="280" ry="180" fill="url(#sunGlow)"/>
-
-                    <!-- Crescent Moon & Soft Stars -->
                     <path d="M680 65 A24 24 0 1 0 704 95 A20 20 0 1 1 680 65 Z" fill="#FFF7DC" opacity="0.9"/>
                     <circle cx="140" cy="60" r="1.8" fill="#FFF" class="twinkle"/>
                     <circle cx="220" cy="95" r="1.3" fill="#FFF" class="twinkle-2"/>
                     <circle cx="580" cy="70" r="1.6" fill="#FFF" class="twinkle-3"/>
                     <circle cx="620" cy="120" r="1.2" fill="#FFF" class="twinkle"/>
                     <circle cx="310" cy="45" r="1.5" fill="#FFF" class="twinkle-2"/>
-
-                    <!-- Soft Painted Clouds -->
                     <path d="M60 170 Q110 130 170 155 Q220 135 270 170 Z" fill="#F2B896" opacity="0.35"/>
                     <path d="M520 185 Q580 140 650 165 Q710 145 760 185 Z" fill="#F2B896" opacity="0.3"/>
-
-                    <!-- Distant Rolling Hills / Foliage Silhouettes -->
                     <path d="M0 340 Q150 260 320 330 Q480 280 650 320 Q740 295 800 330 L800 420 L0 420 Z" fill="#5D353A" opacity="0.55"/>
                     <path d="M0 365 Q200 325 400 360 Q620 320 800 355 L800 420 L0 420 Z" fill="#3B1D24"/>
-
-                    <!-- Mandap Pillars & Arch Canopy -->
                     <rect x="195" y="130" width="16" height="240" rx="4" fill="#6B1D24" stroke="#C5A059" stroke-width="1.5"/>
                     <rect x="589" y="130" width="16" height="240" rx="4" fill="#6B1D24" stroke="#C5A059" stroke-width="1.5"/>
-                    <!-- Top Beam -->
                     <rect x="175" y="118" width="450" height="20" rx="8" fill="#58161C" stroke="#C5A059" stroke-width="1.5"/>
-
-                    <!-- Draped Silk Curtains -->
                     <path d="M211 138 Q265 180 211 285 Z" fill="#9E2A35" opacity="0.85"/>
                     <path d="M589 138 Q535 180 589 285 Z" fill="#9E2A35" opacity="0.85"/>
-
-                    <!-- Marigold Garland Swags (Toran) -->
                     <path d="M205 138 Q300 185 400 138 Q500 185 595 138" fill="none" stroke="#E89B3C" stroke-width="8" stroke-linecap="round"/>
                     <path d="M205 138 Q300 185 400 138 Q500 185 595 138" fill="none" stroke="#F7C948" stroke-width="4" stroke-dasharray="6 8" stroke-linecap="round"/>
 
-                    <!-- Hanging Glowing Lanterns -->
                     <g class="sway">
                         <line x1="270" y1="148" x2="270" y2="205" stroke="#C5A059" stroke-width="1.5"/>
                         <circle cx="270" cy="218" r="24" fill="url(#lanternGlow)"/>
@@ -376,7 +356,6 @@
                         <rect x="521" y="215" width="18" height="24" rx="8" fill="#FFE699" stroke="#C5A059" stroke-width="1.2"/>
                     </g>
 
-                    <!-- Twinkling Fairy Lights along the Mandap -->
                     <g fill="#FFF4C2">
                         <circle cx="235" cy="155" r="2.8" class="twinkle"/>
                         <circle cx="290" cy="166" r="2.4" class="twinkle-2"/>
@@ -386,42 +365,28 @@
                         <circle cx="565" cy="155" r="2.8" class="twinkle-2"/>
                     </g>
 
-                    <!-- Charming Illustrated Couple Silhouettes (Traditional Gujarati Attire) -->
-                    <!-- Groom (Left) -->
                     <g transform="translate(345, 225)">
-                        <!-- Sherwani Body -->
                         <path d="M12 135 L16 62 Q30 50 44 62 L48 135 Z" fill="#F8EFE0" stroke="#C5A059" stroke-width="1.2"/>
-                        <!-- Maroon Dupatta / Stole -->
                         <path d="M18 65 Q32 95 46 82 L48 115 Q30 112 15 90 Z" fill="#8A2B34"/>
-                        <!-- Turban (Safa) & Head -->
                         <circle cx="30" cy="40" r="13" fill="#E8C2A2"/>
                         <path d="M15 36 Q30 14 46 36 Q30 28 15 36 Z" fill="#6B1D24" stroke="#DFC183" stroke-width="1"/>
-                        <!-- Kalgi (Feather brooch) -->
                         <circle cx="36" cy="24" r="2.5" fill="#DFC183"/>
-                        <!-- Marigold Garland (Varmala) -->
                         <path d="M19 64 Q30 88 41 64" fill="none" stroke="#E89B3C" stroke-width="4.5" stroke-linecap="round"/>
                     </g>
 
-                    <!-- Bride (Right) -->
                     <g transform="translate(405, 232)">
-                        <!-- Gujarati Panetar / Lehenga Skirt -->
                         <path d="M8 128 L22 65 L40 65 L56 128 Z" fill="#FDF8F0" stroke="#C5A059" stroke-width="1.2"/>
-                        <!-- Red/Maroon Bandhani Border -->
                         <path d="M11 116 L53 116 L56 128 L8 128 Z" fill="#8A2B34"/>
-                        <!-- Head & Dupatta Veil -->
                         <circle cx="30" cy="38" r="12" fill="#E8C2A2"/>
                         <path d="M16 40 Q30 18 46 40 L52 78 Q30 62 12 72 Z" fill="#9E2A35" opacity="0.92" stroke="#DFC183" stroke-width="1"/>
-                        <!-- Marigold Garland (Varmala) -->
                         <path d="M21 60 Q30 82 39 60" fill="none" stroke="#E89B3C" stroke-width="4.5" stroke-linecap="round"/>
                     </g>
 
-                    <!-- Subtle Floating Petals/Fireflies -->
                     <circle cx="160" cy="270" r="2.5" fill="#FFEBA1" opacity="0.8" class="twinkle-2"/>
                     <circle cx="640" cy="255" r="2.5" fill="#FFEBA1" opacity="0.8" class="twinkle"/>
                     <circle cx="385" cy="195" r="2" fill="#FFEBA1" opacity="0.9" class="twinkle-3"/>
                 </svg>
 
-                <!-- Subtle Caption Overlay -->
                 <div class="bg-maroon-dark/90 text-center py-3 px-4 border-t border-gold/30">
                     <p class="font-serif italic text-gold-light text-xs sm:text-sm tracking-wide">
                         Celebrating the beginning of our new chapter together.
@@ -444,7 +409,6 @@
                 </div>
 
                 <div class="relative border-l-2 border-gold/40 ml-3 sm:ml-6 space-y-10 pl-6 sm:pl-10">
-                    <!-- Milestone 1 -->
                     <div class="relative">
                         <span class="absolute -left-[33px] sm:-left-[49px] top-1 w-4 h-4 rounded-full bg-gold border-4 border-ivory shadow"></span>
                         <span class="inline-block font-royal text-xs tracking-widest uppercase text-gold-dark bg-ivory-dark px-3 py-1 rounded-full mb-2">January 2022</span>
@@ -454,7 +418,6 @@
                         </p>
                     </div>
 
-                    <!-- Milestone 2 -->
                     <div class="relative">
                         <span class="absolute -left-[33px] sm:-left-[49px] top-1 w-4 h-4 rounded-full bg-gold border-4 border-ivory shadow"></span>
                         <span class="inline-block font-royal text-xs tracking-widest uppercase text-gold-dark bg-ivory-dark px-3 py-1 rounded-full mb-2">May 2025</span>
@@ -464,7 +427,6 @@
                         </p>
                     </div>
 
-                    <!-- Milestone 3 -->
                     <div class="relative">
                         <span class="absolute -left-[33px] sm:-left-[49px] top-1 w-4 h-4 rounded-full bg-maroon border-4 border-gold shadow"></span>
                         <span class="inline-block font-royal text-xs tracking-widest uppercase text-ivory bg-maroon px-3 py-1 rounded-full mb-2">January 2027</span>
@@ -484,7 +446,6 @@
             <p class="font-serif italic text-maroon-light text-sm sm:text-base mb-8">(Lagna Vidhi)</p>
 
             <div class="max-w-xl mx-auto bg-ivory-dark/50 rounded-2xl border border-gold/40 p-6 sm:p-8 space-y-6">
-                <!-- Date & Time -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 border-b border-gold/30 pb-6">
                     <div>
                         <p class="text-[11px] uppercase tracking-[0.2em] text-gold-dark font-semibold mb-1">Date</p>
@@ -496,13 +457,11 @@
                     </div>
                 </div>
 
-                <!-- Venue -->
                 <div>
                     <p class="text-[11px] uppercase tracking-[0.2em] text-gold-dark font-semibold mb-2">Venue</p>
                     <p class="font-serif text-lg sm:text-xl text-maroon font-semibold">Sterling Banquet</p>
                 </div>
 
-                <!-- Direct Google Maps Button -->
                 <div class="pt-2">
                     <a href="https://maps.app.goo.gl/S6JnCqew9Pe2211Z6?g_st=ic"
                        target="_blank"
@@ -533,7 +492,6 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-                <!-- Groom's Family Card -->
                 <div class="royal-frame rounded-3xl p-6 sm:p-8 text-center shadow-md">
                     <span class="inline-block font-royal text-xs tracking-widest uppercase text-gold-dark border-b border-gold/40 pb-2 mb-5">
                         Groom's Family &bull; Chauhan Family
@@ -552,7 +510,6 @@
                     </div>
                 </div>
 
-                <!-- Bride's Family Card -->
                 <div class="royal-frame rounded-3xl p-6 sm:p-8 text-center shadow-md">
                     <span class="inline-block font-royal text-xs tracking-widest uppercase text-gold-dark border-b border-gold/40 pb-2 mb-5">
                         Bride's Family &bull; Brahmbhatt Family
@@ -599,12 +556,53 @@
     </main>
 
     <script>
-        // --- 1. Opening Envelope Overlay ---
+        // --- 1. Opening Envelope Overlay & Song.mp3 Trigger ---
         const overlay = document.getElementById('invite-overlay');
-        const openBtn = document.getElementById('open-invite-btn');
-        openBtn.addEventListener('click', () => {
-            overlay.classList.add('opened');
-        });
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('music-toggle');
+        const iconMuted = document.getElementById('icon-muted');
+        const iconPlaying = document.getElementById('icon-playing');
+
+        function setMusicIconState(isPlaying) {
+            if (!iconMuted || !iconPlaying) return;
+            if (isPlaying) {
+                iconMuted.classList.add('hidden');
+                iconPlaying.classList.remove('hidden');
+            } else {
+                iconMuted.classList.remove('hidden');
+                iconPlaying.classList.add('hidden');
+            }
+        }
+
+        function triggerWeddingMusic() {
+            if (!bgMusic) return;
+            try {
+                if (!bgMusic.getAttribute('src')) {
+                    bgMusic.setAttribute('src', 'Song.mp3');
+                }
+                bgMusic.loop = true;
+                const playPromise = bgMusic.play();
+                if (playPromise && playPromise.then) {
+                    playPromise.then(() => setMusicIconState(true))
+                               .catch(() => setMusicIconState(false));
+                }
+            } catch (err) {
+                setMusicIconState(false);
+            }
+        }
+
+        function openInvitation() {
+            if (overlay) {
+                overlay.classList.add('opened');
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                }, 920);
+            }
+            document.body.classList.remove('gate-locked');
+            document.body.style.overflow = 'auto';
+            window.scrollTo(0, 0);
+            triggerWeddingMusic();
+        }
 
         // --- 2. Floating Marigold Petals Generator ---
         const petalsContainer = document.getElementById('petals-container');
@@ -668,47 +666,20 @@
 
         revealElements.forEach(el => observer.observe(el));
 
-        // --- 5. Optional Gentle Ambient Chime Toggle (Tone.js) ---
-        const musicToggle = document.getElementById('music-toggle');
-        const iconMuted = document.getElementById('icon-muted');
-        const iconPlaying = document.getElementById('icon-playing');
-        let isPlaying = false;
-        let chimeLoop = null;
-        let synth = null;
-
-        musicToggle.addEventListener('click', async () => {
-            try {
-                if (!isPlaying) {
-                    await Tone.start();
-                    if (!synth) {
-                        synth = new Tone.PolySynth(Tone.Synth, {
-                            oscillator: { type: 'sine' },
-                            envelope: { attack: 1.5, decay: 1, sustain: 0.3, release: 3 }
-                        }).toDestination();
-                        synth.volume.value = -22;
-                    }
-                    // Peaceful Indian-inspired pentatonic notes (C, D, E, G, A)
-                    const chords = [['C4', 'G4'], ['D4', 'A4'], ['E4', 'B4'], ['C4', 'E4']];
-                    let idx = 0;
-                    chimeLoop = new Tone.Loop((time) => {
-                        synth.triggerAttackRelease(chords[idx % chords.length], '2n', time);
-                        idx++;
-                    }, '4s').start(0);
-                    Tone.Transport.start();
-                    isPlaying = true;
-                    iconMuted.classList.add('hidden');
-                    iconPlaying.classList.remove('hidden');
+        // --- 5. Floating Music Toggle (Play / Pause Song.mp3) ---
+        if (musicToggle && bgMusic) {
+            musicToggle.addEventListener('click', () => {
+                if (bgMusic.paused) {
+                    triggerWeddingMusic();
                 } else {
-                    Tone.Transport.stop();
-                    if (chimeLoop) chimeLoop.stop();
-                    isPlaying = false;
-                    iconMuted.classList.remove('hidden');
-                    iconPlaying.classList.add('hidden');
+                    bgMusic.pause();
+                    setMusicIconState(false);
                 }
-            } catch (err) {
-                console.log('Audio playback unavailable:', err);
-            }
-        });
+            });
+
+            bgMusic.addEventListener('play', () => setMusicIconState(true));
+            bgMusic.addEventListener('pause', () => setMusicIconState(false));
+        }
     </script>
 </body>
 </html>
